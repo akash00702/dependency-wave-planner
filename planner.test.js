@@ -1,0 +1,14 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {plan} = require("./planner");
+const task = (id, after=[], minutes=1) => ({id,after,minutes});
+test("empty",()=>assert.deepEqual(plan([]),{waves:[],schedule:[],totalMinutes:0}));
+test("parallel and join",()=>assert.deepEqual(plan([task("c",["a","b"],2),task("b",[],5),task("a",[],3)]),{waves:[["a","b"],["c"]],schedule:[{id:"a",start:0,end:3},{id:"b",start:0,end:5},{id:"c",start:5,end:7}],totalMinutes:7}));
+test("independent branches",()=>assert.equal(plan([task("a",[],10),task("b"),task("c",["b"])]).schedule.find(x=>x.id==="c").start,1));
+test("cycle",()=>assert.throws(()=>plan([task("a",["b"]),task("b",["a"])]),/cycle/));
+test("self cycle",()=>assert.throws(()=>plan([task("a",["a"])]),/cycle/));
+test("unknown",()=>assert.throws(()=>plan([task("a",["b"])]),/Unknown/));
+test("duplicate",()=>assert.throws(()=>plan([task("a"),task("a")]),/Duplicate/));
+test("duplicate dependency",()=>assert.throws(()=>plan([task("a"),task("b",["a","a"])]),/Duplicate/));
+test("invalid duration",()=>assert.throws(()=>plan([task("a",[],0)]),/Invalid/));
+test("invalid id",()=>assert.throws(()=>plan([task("a b")]),/Invalid/));

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "design",
+    "after": [],
+    "minutes": 20
+  },
+  {
+    "id": "api",
+    "after": [
+      "design"
+    ],
+    "minutes": 40
+  },
+  {
+    "id": "ui",
+    "after": [
+      "design"
+    ],
+    "minutes": 30
+  },
+  {
+    "id": "test",
+    "after": [
+      "api",
+      "ui"
+    ],
+    "minutes": 15
+  }
+]
